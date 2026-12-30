@@ -3,18 +3,16 @@ import { usePlayer } from '../player/PlayerContext'
 import { activeLine, isSynced, type Lyrics } from '../player/lyrics'
 import { TextButton } from './TextButton'
 
-const NUDGE = 0.5
 /** Người dùng tự cuộn thì tạm ngừng cuộn theo nhạc trong khoảng này. */
 const MANUAL_SCROLL_MS = 3000
 
 interface Props {
   lyrics: Lyrics
-  onChange: (lyrics: Lyrics) => void
   onEdit: () => void
   onSearch: () => void
 }
 
-export function LyricsView({ lyrics, onChange, onEdit, onSearch }: Props) {
+export function LyricsView({ lyrics, onEdit, onSearch }: Props) {
   const { currentTime, isPlaying, getTime, seek } = usePlayer()
   const synced = isSynced(lyrics)
   const [active, setActive] = useState(-1)
@@ -47,29 +45,10 @@ export function LyricsView({ lyrics, onChange, onEdit, onSearch }: Props) {
   const onManualScroll = () => {
     scrolledAt.current = performance.now()
   }
-  const nudge = (seconds: number) => onChange({ ...lyrics, offset: lyrics.offset + seconds })
 
   return (
     <>
       <div className="-mx-3 flex shrink-0 flex-wrap">
-        {synced && (
-          <>
-            <TextButton
-              className="px-3!"
-              onClick={() => nudge(-NUDGE)}
-              title="Hiện lời sớm hơn 0,5 giây"
-            >
-              Sớm hơn
-            </TextButton>
-            <TextButton
-              className="px-3!"
-              onClick={() => nudge(NUDGE)}
-              title="Hiện lời trễ hơn 0,5 giây"
-            >
-              Trễ hơn
-            </TextButton>
-          </>
-        )}
         {!synced && (
           <TextButton className="px-3!" onClick={onSearch}>
             Tìm lời tự động

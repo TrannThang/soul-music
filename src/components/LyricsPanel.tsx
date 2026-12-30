@@ -48,7 +48,6 @@ export function LyricsPanel() {
       ) : (
         <LyricsView
           lyrics={lyrics}
-          onChange={update}
           onEdit={() => setMode('edit')}
           onSearch={() => setMode('search')}
         />

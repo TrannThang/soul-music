@@ -45,7 +45,6 @@ export function LyricsEditor({ lyrics, onSave, onCancel, onSearch }: Props) {
           primary
           disabled={isEmpty && !lyrics}
           onClick={() => {
-            // Không đổi gì thì giữ nguyên, để không mất phần chỉnh sớm/trễ.
             if (lyrics && text === lyricsToText(lyrics)) onCancel()
             else onSave(parseLyrics(text))
           }}
