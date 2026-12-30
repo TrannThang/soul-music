@@ -13,12 +13,16 @@ export interface Song {
   isLocal?: boolean
 }
 
+/** Nhãn thay cho tên nghệ sĩ; không dùng khi tìm lời. */
+export const UNKNOWN_ARTIST = 'Chưa cập nhật nghệ sĩ'
+export const LOCAL_ARTIST = 'Nhạc trên máy này'
+
 /** Thêm bài mới: thêm một mục vào cuối danh sách này. */
 export const songs: Song[] = [
   {
     id: 'the-gioi-cua-anh',
     title: 'Thế Giới Của Anh',
-    artist: 'Chưa cập nhật nghệ sĩ',
+    artist: UNKNOWN_ARTIST,
     cover: 'covers/the-gioi-cua-anh.svg',
     audio: 'music/the-gioi-cua-anh.mp3',
     duration: 24,
@@ -26,7 +30,7 @@ export const songs: Song[] = [
   {
     id: 'crying-over-you',
     title: 'Crying Over You',
-    artist: 'Chưa cập nhật nghệ sĩ',
+    artist: 'JustaTee, Binz',
     cover: 'covers/crying-over-you.svg',
     audio: 'music/crying-over-you.mp3',
     duration: 24,

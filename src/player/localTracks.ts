@@ -1,4 +1,4 @@
-import type { Song } from '../data/songs'
+import { LOCAL_ARTIST, type Song } from '../data/songs'
 
 /** Nhạc người dùng thêm từ máy: chỉ nằm trong IndexedDB của trình duyệt này, không tải lên đâu cả. */
 interface StoredTrack {
@@ -70,7 +70,7 @@ function readDuration(file: Blob) {
 }
 
 /** "Thế Giới Của Anh" và "the_gioi_cua_anh" đều thành "the gioi cua anh". */
-const normalize = (text: string) =>
+export const normalize = (text: string) =>
   text
     .toLowerCase()
     .normalize('NFD')
@@ -106,7 +106,7 @@ export function mergeLibrary(songs: Song[], tracks: LocalTrack[]): Song[] {
   const added = [...byId.values()].map((track) => ({
     id: track.id,
     title: track.title,
-    artist: 'Nhạc trên máy này',
+    artist: LOCAL_ARTIST,
     cover: '',
     audio: track.url,
     duration: track.duration,

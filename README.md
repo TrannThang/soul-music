@@ -31,10 +31,11 @@ Trong **Library**, bấm **Thêm nhạc từ máy** rồi chọn file MP3, M4A h
 
 ## Lời bài hát
 
-Ở trình phát chính, bấm **Lời bài hát** rồi dán lời hoặc chọn file `.lrc`. Lời chỉ lưu trong trình duyệt đang dùng.
+Ở trình phát chính, bấm **Lời bài hát** rồi bấm **Tìm lời tự động**, dán lời, hoặc chọn file `.lrc`. Lời chỉ lưu trong trình duyệt đang dùng.
 
+- **Tìm lời tự động** gửi tên bài và nghệ sĩ tới [lrclib.net](https://lrclib.net), thư viện lời do cộng đồng đóng góp. Đúng nghệ sĩ và thời lượng thì dùng ngay, không thì hiện danh sách để chọn. Nhớ điền `artist` trong `songs.ts` để tìm chính xác.
 - Lời có mốc thời gian (`[01:23.45] câu hát`) sẽ chạy theo nhạc; bấm vào một câu để tua đến đó. **Sớm hơn / Trễ hơn** dịch toàn bộ lời 0,5 giây.
-- Lời thường: bấm **Canh giờ theo nhạc**, rồi bấm nút mỗi khi một câu bắt đầu. Dừng giữa chừng thì lần sau làm tiếp được.
+- Lời thường: bấm **Tự canh giờ**, rồi bấm nút mỗi khi một câu bắt đầu. Dừng giữa chừng thì lần sau làm tiếp được.
 - Xóa lời: bấm **Sửa lời**, xóa hết chữ rồi lưu.
 
 ## Mật khẩu
