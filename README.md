@@ -1,0 +1,73 @@
+# Soul
+
+Website nghe nhạc cá nhân. Vite, React, TypeScript, Tailwind CSS; không backend, chạy trên GitHub Pages.
+
+## Chạy trên máy
+
+Cần Node.js 22.12 trở lên.
+
+```bash
+npm install
+npm run dev
+```
+
+## Thay nhạc mẫu bằng bài hát của bạn
+
+Hai file MP3 có sẵn là **giai điệu mẫu 24 giây** tạo bằng máy, không phải bản thu của bài hát. Chép đè file của bạn lên, giữ nguyên tên:
+
+| Bài | File nhạc | Ảnh bìa |
+| --- | --- | --- |
+| Thế Giới Của Anh | `public/music/the-gioi-cua-anh.mp3` | `public/covers/the-gioi-cua-anh.svg` |
+| Crying Over You | `public/music/crying-over-you.mp3` | `public/covers/crying-over-you.svg` |
+
+Sau đó mở `src/data/songs.ts`, sửa `artist` và `duration`. Nếu dùng ảnh JPG/PNG/WebP, đặt ảnh vào `public/covers/` rồi sửa `cover`.
+
+## Thêm bài mới
+
+1. Chép file nhạc vào `public/music/`, ảnh bìa vuông (khoảng 800×800) vào `public/covers/`.
+2. Thêm một mục vào danh sách trong `src/data/songs.ts`:
+
+```ts
+{
+  id: 'ten-bai-hat',               // duy nhất, không đổi về sau
+  title: 'Tên Bài Hát',
+  artist: 'Nghệ sĩ',
+  cover: 'covers/ten-bai-hat.jpg', // không có "public/" hay "/" ở đầu
+  audio: 'music/ten-bai-hat.mp3',
+  duration: 245,                   // giây; 4:05 = 4 * 60 + 5
+},
+```
+
+Lưu ý:
+
+- Đặt tên file không dấu, không khoảng trắng. GitHub Pages phân biệt chữ hoa và chữ thường.
+- `duration` dùng để hiển thị trước khi file được tải. Khi mở bài, player tự lấy thời lượng thật.
+- MP3 hoặc M4A (AAC) chạy trên mọi trình duyệt. GitHub từ chối file trên 100 MB.
+- Thiếu file nhạc thì player báo đường dẫn cần kiểm tra; thiếu ảnh bìa thì hiện biểu tượng thay thế.
+
+## Deploy lên GitHub Pages
+
+1. Tạo repository trống trên GitHub.
+2. Vào **Settings → Pages → Build and deployment**, chọn **Source: GitHub Actions**.
+3. Đẩy code lên nhánh `main`:
+
+```bash
+git init -b main
+git add .
+git commit -m "Soul music player"
+git remote add origin https://github.com/<tên-bạn>/<tên-repo>.git
+git push -u origin main
+```
+
+Mỗi lần push lên `main`, `.github/workflows/deploy.yml` tự build và deploy. Địa chỉ: `https://<tên-bạn>.github.io/<tên-repo>/`. Không cần sửa base path khi đổi tên repo.
+
+> Trang và file nhạc trên GitHub Pages thường là công khai: ai có đường dẫn cũng nghe và tải được. Chỉ đưa lên nhạc bạn có quyền chia sẻ.
+
+## Cấu trúc
+
+```
+public/music, public/covers   File nhạc và ảnh bìa
+src/data/songs.ts             Danh sách bài hát
+src/player/                   Logic phát nhạc, lưu trạng thái, phím Space
+src/components/               Giao diện
+```

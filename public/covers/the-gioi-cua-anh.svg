@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1838"/><stop offset=".55" stop-color="#5a4394"/><stop offset="1" stop-color="#e59a9c"/></linearGradient>
+    <linearGradient id="world" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffe0c4"/><stop offset=".45" stop-color="#ee9aa6"/><stop offset="1" stop-color="#4c3585"/></linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33245f"/><stop offset="1" stop-color="#130f26"/></linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#sky)"/>
+  <g fill="none" stroke="#fff"><circle cx="400" cy="390" r="235" stroke-opacity=".22" stroke-width="2"/><circle cx="400" cy="390" r="310" stroke-opacity=".13" stroke-width="2"/><circle cx="400" cy="390" r="390" stroke-opacity=".07" stroke-width="2"/></g>
+  <circle cx="400" cy="390" r="165" fill="url(#world)"/>
+  <circle cx="566" cy="224" r="15" fill="#fff3e4"/>
+  <circle cx="108" cy="286" r="7" fill="#fff3e4" opacity=".8"/>
+  <path d="M0 640C140 570 260 600 400 640S660 690 800 610V800H0Z" fill="url(#hill)"/>
+  <g fill="#0d0a1b"><circle cx="400" cy="589" r="10"/><path d="M389 645l3-39q8-7 16 0l3 40z"/></g>
+</svg>
