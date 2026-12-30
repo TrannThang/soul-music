@@ -37,6 +37,16 @@ Trong **Library**, bấm **Thêm nhạc từ máy** rồi chọn file MP3, M4A h
 - Lời thường: bấm **Canh giờ theo nhạc**, rồi bấm nút mỗi khi một câu bắt đầu. Dừng giữa chừng thì lần sau làm tiếp được.
 - Xóa lời: bấm **Sửa lời**, xóa hết chữ rồi lưu.
 
+## Mật khẩu
+
+```bash
+npm run set-password
+```
+
+Nhập mật khẩu (từ 8 ký tự), rồi commit và push. Để trống để tắt khóa. Trang nhớ thiết bị đã nhập đúng; vào **Library → Khóa trang** để khóa lại.
+
+Đây chỉ là lớp khóa giao diện, chặn người vô tình mở link. Repo công khai nên mã nguồn và mọi file trong `public/` vẫn tải trực tiếp được. Đừng dùng mật khẩu bạn đang dùng ở nơi khác, và đừng đưa file riêng tư vào repo.
+
 ## Thêm bài mới vào trang (công khai)
 
 1. Chép file nhạc vào `public/music/`, ảnh bìa vuông (khoảng 800×800) vào `public/covers/`.

@@ -1,12 +1,14 @@
 import { Pause, Play, Trash2 } from 'lucide-react'
 import type { Song } from '../data/songs'
 import { formatTime } from '../format'
+import { hasPassword, lock } from '../lock'
 import { usePlayer } from '../player/PlayerContext'
 import { AddMusic } from './AddMusic'
 import { Artwork } from './Artwork'
 import { EqualizerIcon } from './EqualizerIcon'
 import { ErrorNotice } from './ErrorNotice'
 import { IconButton } from './IconButton'
+import { TextButton } from './TextButton'
 
 export function LibraryView() {
   const { library } = usePlayer()
@@ -23,6 +25,11 @@ export function LibraryView() {
       </ul>
       <ErrorNotice />
       <AddMusic />
+      {hasPassword && (
+        <TextButton onClick={lock} className="mt-4 ml-3 -translate-x-4">
+          Khóa trang
+        </TextButton>
+      )}
     </main>
   )
 }
