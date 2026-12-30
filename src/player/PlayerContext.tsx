@@ -38,6 +38,8 @@ interface Player {
   /** Trả về tên các file không thêm được. */
   addFiles: (files: File[]) => Promise<string[]>
   removeLocal: (id: string) => void
+  /** Vị trí chính xác lúc gọi; currentTime chỉ cập nhật khoảng 4 lần/giây. */
+  getTime: () => number
   /** null trên iOS hoặc trước lần phát đầu tiên. */
   getAnalyser: () => AnalyserNode | null
 }
@@ -198,6 +200,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const cycleRepeat = useCallback(() => setRepeat((mode) => NEXT_REPEAT[mode]), [])
 
+  const getTime = useCallback(() => audio.currentTime, [audio])
+
   const getAnalyser = useCallback(() => graph.current?.analyser ?? null, [])
 
   const addFiles = useCallback(async (files: File[]) => {
@@ -307,6 +311,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       cycleRepeat,
       addFiles,
       removeLocal,
+      getTime,
       getAnalyser,
     }),
     [
@@ -330,6 +335,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       cycleRepeat,
       addFiles,
       removeLocal,
+      getTime,
       getAnalyser,
     ],
   )

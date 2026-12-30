@@ -29,6 +29,14 @@ Trong **Library**, bấm **Thêm nhạc từ máy** rồi chọn file MP3, M4A h
 - Tên file có chứa tên bài có sẵn (có dấu hay không đều được) thì file thay cho nhạc mẫu của bài đó. Tên khác thì thành bài mới.
 - Mỗi thiết bị, mỗi trình duyệt phải thêm riêng. Xóa dữ liệu trang web là mất, nên hãy giữ file gốc.
 
+## Lời bài hát
+
+Ở trình phát chính, bấm **Lời bài hát** rồi dán lời hoặc chọn file `.lrc`. Lời chỉ lưu trong trình duyệt đang dùng.
+
+- Lời có mốc thời gian (`[01:23.45] câu hát`) sẽ chạy theo nhạc; bấm vào một câu để tua đến đó. **Sớm hơn / Trễ hơn** dịch toàn bộ lời 0,5 giây.
+- Lời thường: bấm **Canh giờ theo nhạc**, rồi bấm nút mỗi khi một câu bắt đầu. Dừng giữa chừng thì lần sau làm tiếp được.
+- Xóa lời: bấm **Sửa lời**, xóa hết chữ rồi lưu.
+
 ## Thêm bài mới vào trang (công khai)
 
 1. Chép file nhạc vào `public/music/`, ảnh bìa vuông (khoảng 800×800) vào `public/covers/`.

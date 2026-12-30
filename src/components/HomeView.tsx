@@ -1,9 +1,10 @@
-import { Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { MicVocal, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { usePlayer, type RepeatMode } from '../player/PlayerContext'
 import { Artwork } from './Artwork'
 import { ErrorNotice } from './ErrorNotice'
 import { IconButton } from './IconButton'
+import { LyricsPanel } from './LyricsPanel'
 import { PlayButton } from './PlayButton'
 import { SeekBar } from './SeekBar'
 import { Visualizer } from './Visualizer'
@@ -18,6 +19,7 @@ const REPEAT_LABEL: Record<RepeatMode, string> = {
 export function HomeView({ onControlsVisible }: { onControlsVisible: (visible: boolean) => void }) {
   const { song, isPlaying, shuffle, repeat, next, previous, toggleShuffle, cycleRepeat } =
     usePlayer()
+  const [showLyrics, setShowLyrics] = useState(false)
   const artworkRef = useRef<HTMLDivElement>(null)
   const controlsRef = useRef<HTMLDivElement>(null)
 
@@ -35,13 +37,24 @@ export function HomeView({ onControlsVisible }: { onControlsVisible: (visible: b
     <main className="flex flex-1 flex-col items-center justify-center px-6 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <div className="relative flex w-full justify-center">
         <Visualizer artwork={artworkRef} />
-        <div ref={artworkRef} className="relative w-[clamp(10rem,min(68vw,100svh-28rem),25rem)]">
-          <Artwork
-            song={song}
-            className={`w-full rounded-3xl shadow-[0_32px_70px_-20px_rgb(0_0_0/0.75)] transition-transform duration-700 ease-soft ${
-              isPlaying ? '' : 'scale-95'
-            }`}
-          />
+        <div
+          ref={artworkRef}
+          className={`relative ${
+            showLyrics
+              ? 'h-[clamp(15rem,100svh-28rem,25rem)] w-full max-w-xl'
+              : 'w-[clamp(10rem,min(68vw,100svh-28rem),25rem)]'
+          }`}
+        >
+          {showLyrics ? (
+            <LyricsPanel key={song.id} />
+          ) : (
+            <Artwork
+              song={song}
+              className={`w-full rounded-3xl shadow-[0_32px_70px_-20px_rgb(0_0_0/0.75)] transition-transform duration-700 ease-soft ${
+                isPlaying ? '' : 'scale-95'
+              }`}
+            />
+          )}
         </div>
       </div>
 
@@ -76,7 +89,18 @@ export function HomeView({ onControlsVisible }: { onControlsVisible: (visible: b
           </IconButton>
         </div>
 
-        <VolumeControl className="mx-auto mt-3 w-52 pr-3" />
+        <div className="-mx-3 mt-3 flex items-center justify-center gap-4">
+          <VolumeControl className="w-40" />
+          <button
+            type="button"
+            aria-pressed={showLyrics}
+            onClick={() => setShowLyrics(!showLyrics)}
+            className="flex h-11 items-center gap-2 rounded-full px-3 text-sm font-medium whitespace-nowrap text-muted transition duration-200 hover:bg-white/8 hover:text-ink active:scale-97 aria-pressed:text-accent"
+          >
+            <MicVocal aria-hidden className="size-4.5" />
+            Lời bài hát
+          </button>
+        </div>
       </div>
     </main>
   )
