@@ -4,7 +4,6 @@ import { loadLyrics, saveLyrics, type Lyrics } from '../player/lyrics'
 import { LyricsEditor } from './LyricsEditor'
 import { LyricsEmpty } from './LyricsEmpty'
 import { LyricsSearch } from './LyricsSearch'
-import { LyricsSync } from './LyricsSync'
 import { LyricsView } from './LyricsView'
 import { TextButton } from './TextButton'
 
@@ -12,7 +11,7 @@ import { TextButton } from './TextButton'
 export function LyricsPanel() {
   const { song } = usePlayer()
   const [lyrics, setLyrics] = useState(() => loadLyrics(song.id))
-  const [mode, setMode] = useState<'view' | 'edit' | 'sync' | 'search'>('view')
+  const [mode, setMode] = useState<'view' | 'edit' | 'search'>('view')
   /** Lời cũ vừa bị kết quả tìm kiếm thay, để hoàn tác. */
   const [replaced, setReplaced] = useState<Lyrics | null>(null)
   const [saveFailed, setSaveFailed] = useState(false)
@@ -46,17 +45,11 @@ export function LyricsPanel() {
         />
       ) : !lyrics ? (
         <LyricsEmpty onSearch={() => setMode('search')} onEdit={() => setMode('edit')} />
-      ) : mode === 'sync' ? (
-        <LyricsSync lyrics={lyrics} onChange={update} onExit={() => setMode('view')} />
       ) : (
         <LyricsView
           lyrics={lyrics}
           onChange={update}
           onEdit={() => setMode('edit')}
-          onSync={() => {
-            setReplaced(null)
-            setMode('sync')
-          }}
           onSearch={() => setMode('search')}
         />
       )}

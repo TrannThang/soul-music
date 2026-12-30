@@ -1,7 +1,7 @@
 /** Lời bài hát do người dùng tự thêm: chỉ nằm trong localStorage của trình duyệt này. */
 export interface LyricLine {
   text: string
-  /** Giây; null là câu chưa canh giờ. */
+  /** Giây; null là câu không có mốc thời gian. */
   time: number | null
 }
 

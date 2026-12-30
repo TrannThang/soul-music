@@ -39,7 +39,7 @@ export function LyricsSearch({ onFound, onExit }: Props) {
   const message = failed
     ? 'Không kết nối được thư viện lời. Kiểm tra mạng rồi thử lại sau.'
     : matches?.length === 0
-      ? 'Không tìm thấy lời cho bài này. Bạn có thể dán lời rồi tự canh giờ.'
+      ? 'Không tìm thấy lời cho bài này. Bạn có thể dán lời hoặc chọn file .lrc.'
       : ''
 
   return (

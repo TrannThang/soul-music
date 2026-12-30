@@ -11,14 +11,12 @@ interface Props {
   lyrics: Lyrics
   onChange: (lyrics: Lyrics) => void
   onEdit: () => void
-  onSync: () => void
   onSearch: () => void
 }
 
-export function LyricsView({ lyrics, onChange, onEdit, onSync, onSearch }: Props) {
+export function LyricsView({ lyrics, onChange, onEdit, onSearch }: Props) {
   const { currentTime, isPlaying, getTime, seek } = usePlayer()
   const synced = isSynced(lyrics)
-  const started = lyrics.lines.some((line) => line.time !== null)
   const [active, setActive] = useState(-1)
   const list = useRef<HTMLDivElement>(null)
   const scrolledAt = useRef(0)
@@ -77,9 +75,6 @@ export function LyricsView({ lyrics, onChange, onEdit, onSync, onSearch }: Props
             Tìm lời tự động
           </TextButton>
         )}
-        <TextButton className="px-3!" onClick={onSync}>
-          {synced ? 'Canh lại' : started ? 'Canh giờ tiếp' : 'Tự canh giờ'}
-        </TextButton>
         <TextButton className="px-3!" onClick={onEdit}>
           Sửa lời
         </TextButton>
