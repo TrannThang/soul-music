@@ -22,7 +22,7 @@ export const songs: Song[] = [
   {
     id: 'the-gioi-cua-anh',
     title: 'Thế Giới Của Anh',
-    artist: UNKNOWN_ARTIST,
+    artist: 'Dangrangto, DONAL',
     cover: 'covers/the-gioi-cua-anh.svg',
     audio: 'music/the-gioi-cua-anh.mp3',
     duration: 24,
