@@ -22,7 +22,14 @@ Hai file MP3 có sẵn là **giai điệu mẫu 24 giây** tạo bằng máy, kh
 
 Sau đó mở `src/data/songs.ts`, sửa `artist` và `duration`. Nếu dùng ảnh JPG/PNG/WebP, đặt ảnh vào `public/covers/` rồi sửa `cover`.
 
-## Thêm bài mới
+## Thêm nhạc từ máy (không công khai)
+
+Trong **Library**, bấm **Thêm nhạc từ máy** rồi chọn file MP3, M4A hoặc MP4. File chỉ lưu trong trình duyệt đang dùng (IndexedDB), không lên GitHub, người khác không thấy.
+
+- Tên file có chứa tên bài có sẵn (có dấu hay không đều được) thì file thay cho nhạc mẫu của bài đó. Tên khác thì thành bài mới.
+- Mỗi thiết bị, mỗi trình duyệt phải thêm riêng. Xóa dữ liệu trang web là mất, nên hãy giữ file gốc.
+
+## Thêm bài mới vào trang (công khai)
 
 1. Chép file nhạc vào `public/music/`, ảnh bìa vuông (khoảng 800×800) vào `public/covers/`.
 2. Thêm một mục vào danh sách trong `src/data/songs.ts`:

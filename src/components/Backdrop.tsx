@@ -9,7 +9,7 @@ export function Backdrop() {
       <div
         key={song.id}
         className="absolute -inset-[15%] animate-[fade-in_1.2s_ease-out] bg-cover bg-center opacity-30 blur-[90px]"
-        style={{ backgroundImage: `url("${assetUrl(song.cover)}")` }}
+        style={song.cover ? { backgroundImage: `url("${assetUrl(song.cover)}")` } : undefined}
       />
       <div className="absolute inset-0 bg-linear-to-b from-ground/30 via-ground/45 to-ground" />
     </div>

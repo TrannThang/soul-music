@@ -9,6 +9,8 @@ export interface Song {
   audio: string
   /** Thời lượng (giây). Hiển thị trước khi file nhạc được tải. */
   duration: number
+  /** Tự gán cho nhạc thêm từ máy; không khai báo trong danh sách dưới đây. */
+  isLocal?: boolean
 }
 
 /** Thêm bài mới: thêm một mục vào cuối danh sách này. */
@@ -32,4 +34,5 @@ export const songs: Song[] = [
 ]
 
 /** Đổi đường dẫn trong public/ thành URL đúng khi deploy ở thư mục con. */
-export const assetUrl = (path: string) => import.meta.env.BASE_URL + path
+export const assetUrl = (path: string) =>
+  path.startsWith('blob:') ? path : import.meta.env.BASE_URL + path

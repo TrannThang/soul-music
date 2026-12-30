@@ -8,7 +8,7 @@ export function Artwork({ song, className = '' }: { song: Song; className?: stri
 
   return (
     <div className={`aspect-square shrink-0 overflow-hidden bg-[#26252e] ${className}`}>
-      {brokenCover === song.cover ? (
+      {!song.cover || brokenCover === song.cover ? (
         <div className="grid size-full place-items-center text-muted">
           <Music2 aria-hidden className="size-1/3" strokeWidth={1.25} />
         </div>

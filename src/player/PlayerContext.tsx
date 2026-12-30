@@ -9,12 +9,14 @@ import {
   type ReactNode,
 } from 'react'
 import { assetUrl, songs, type Song } from '../data/songs'
+import { addTrack, deleteTrack, loadTracks, mergeLibrary, type LocalTrack } from './localTracks'
 import { isIOS } from './platform'
 import { loadSaved, save } from './storage'
 
 export type RepeatMode = 'off' | 'all' | 'one'
 
 interface Player {
+  library: Song[]
   song: Song
   isPlaying: boolean
   isLoading: boolean
@@ -33,6 +35,9 @@ interface Player {
   toggleMute: () => void
   toggleShuffle: () => void
   cycleRepeat: () => void
+  /** Trả về tên các file không thêm được. */
+  addFiles: (files: File[]) => Promise<string[]>
+  removeLocal: (id: string) => void
   /** null trên iOS hoặc trước lần phát đầu tiên. */
   getAnalyser: () => AnalyserNode | null
 }
@@ -47,11 +52,9 @@ export function usePlayer() {
 
 const NEXT_REPEAT: Record<RepeatMode, RepeatMode> = { off: 'all', all: 'one', one: 'off' }
 
-const allIds = () => songs.map((s) => s.id)
-
 /** Trộn ngẫu nhiên, giữ bài hiện tại ở đầu để không bị lặp lại ngay. */
-function shuffledFrom(currentId: string) {
-  const rest = allIds().filter((id) => id !== currentId)
+function shuffledFrom(currentId: string, ids: string[]) {
+  const rest = ids.filter((id) => id !== currentId)
   for (let i = rest.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[rest[i], rest[j]] = [rest[j], rest[i]]
@@ -69,18 +72,29 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [audio] = useState(createAudio)
   const [saved] = useState(loadSaved)
 
-  const [song, setSong] = useState(() => songs.find((s) => s.id === saved.songId) ?? songs[0])
+  const [tracks, setTracks] = useState<LocalTrack[]>([])
+  const library = useMemo(() => mergeLibrary(songs, tracks), [tracks])
+  const [songId, setSongId] = useState(saved.songId)
+  // Bài đã lưu có thể là nhạc trên máy, chỉ xuất hiện sau khi đọc xong IndexedDB.
+  const song = library.find((s) => s.id === songId) ?? library[0]
   const [isPlaying, setIsPlaying] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [hasError, setHasError] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(song.duration)
   const [volume, setVolume] = useState(saved.volume ?? 0.8)
-  const [queue, setQueue] = useState(allIds)
-  const [shuffle, setShuffle] = useState(false)
+  const [shuffledIds, setShuffledIds] = useState<string[] | null>(null)
+  const shuffle = shuffledIds !== null
+  const queue = useMemo(() => {
+    const ids = library.map((s) => s.id)
+    if (!shuffledIds) return ids
+    const kept = shuffledIds.filter((id) => ids.includes(id))
+    return [...kept, ...ids.filter((id) => !kept.includes(id))]
+  }, [library, shuffledIds])
   const [repeat, setRepeat] = useState<RepeatMode>('off')
 
   const lastVolume = useRef(volume || 0.8)
+  const loadedAudio = useRef<string>(undefined)
   const graph = useRef<{ context: AudioContext; analyser: AnalyserNode } | null>(null)
 
   /** Chỉ gọi sau thao tác của người dùng, nếu không trình duyệt sẽ chặn AudioContext. */
@@ -105,26 +119,34 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audio.play().catch(() => setIsPlaying(!audio.paused && !audio.error))
   }, [audio, wakeAnalyser])
 
-  const load = useCallback(
+  const prepare = useCallback(
     (target: Song) => {
-      setSong(target)
       setHasError(false)
       setIsLoading(false)
       setCurrentTime(0)
       setDuration(target.duration)
+      loadedAudio.current = target.audio
       audio.src = assetUrl(target.audio)
     },
     [audio],
+  )
+
+  const load = useCallback(
+    (target: Song) => {
+      setSongId(target.id)
+      prepare(target)
+    },
+    [prepare],
   )
 
   const step = useCallback(
     (offset: 1 | -1) => {
       const index = queue.indexOf(song.id) + offset
       const id = queue[(index + queue.length) % queue.length]
-      load(songs.find((s) => s.id === id) ?? songs[0])
+      load(library.find((s) => s.id === id) ?? library[0])
       play()
     },
-    [queue, song, load, play],
+    [queue, song, library, load, play],
   )
 
   const next = useCallback(() => step(1), [step])
@@ -154,13 +176,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const playSong = useCallback(
     (id: string) => {
-      const target = songs.find((s) => s.id === id)
+      const target = library.find((s) => s.id === id)
       if (!target) return
       if (target.id === song.id) return toggle()
       load(target)
       play()
     },
-    [song, toggle, load, play],
+    [library, song, toggle, load, play],
   )
 
   const toggleMute = useCallback(() => {
@@ -171,20 +193,57 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [volume])
 
   const toggleShuffle = useCallback(() => {
-    setQueue(shuffle ? allIds() : shuffledFrom(song.id))
-    setShuffle(!shuffle)
-  }, [shuffle, song])
+    setShuffledIds(shuffle ? null : shuffledFrom(song.id, queue))
+  }, [shuffle, song, queue])
 
   const cycleRepeat = useCallback(() => setRepeat((mode) => NEXT_REPEAT[mode]), [])
 
   const getAnalyser = useCallback(() => graph.current?.analyser ?? null, [])
 
-  // Nạp sẵn bài đã lưu khi mở trang, không tự phát.
+  const addFiles = useCallback(async (files: File[]) => {
+    const failed: string[] = []
+    for (const file of files) {
+      try {
+        const track = await addTrack(file, songs)
+        setTracks((current) => [...current.filter((t) => t.id !== track.id), track])
+      } catch {
+        failed.push(file.name)
+      }
+    }
+    // Xin trình duyệt không tự dọn nhạc khi máy gần hết bộ nhớ.
+    if (failed.length < files.length) void navigator.storage?.persist?.().catch(() => false)
+    return failed
+  }, [])
+
+  const removeLocal = useCallback((id: string) => {
+    deleteTrack(id).then(
+      () => {
+        setTracks((current) => current.filter((t) => t.id !== id))
+        if (!songs.some((s) => s.id === id))
+          setSongId((current) => (current === id ? songs[0].id : current))
+      },
+      () => {}, // không xóa được thì bài vẫn còn trong danh sách
+    )
+  }, [])
+
   useEffect(() => {
-    audio.src = assetUrl(song.audio)
-    return () => audio.pause()
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy một lần
-  }, [audio])
+    let cancelled = false
+    // Trình duyệt chặn IndexedDB thì vẫn dùng được các bài có sẵn.
+    loadTracks().then(
+      (loaded) => !cancelled && setTracks(loaded),
+      () => {},
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // Nạp sẵn (không phát) khi mở trang, và khi bài hiện tại bị thay file hoặc bị xóa.
+  useEffect(() => {
+    if (loadedAudio.current !== song.audio) prepare(song)
+  }, [song, prepare])
+
+  useEffect(() => () => audio.pause(), [audio])
 
   useEffect(() => {
     audio.volume = volume
@@ -227,6 +286,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Player>(
     () => ({
+      library,
       song,
       isPlaying,
       isLoading,
@@ -245,9 +305,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       toggleMute,
       toggleShuffle,
       cycleRepeat,
+      addFiles,
+      removeLocal,
       getAnalyser,
     }),
     [
+      library,
       song,
       isPlaying,
       isLoading,
@@ -265,6 +328,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       toggleMute,
       toggleShuffle,
       cycleRepeat,
+      addFiles,
+      removeLocal,
       getAnalyser,
     ],
   )
