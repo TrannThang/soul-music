@@ -4,7 +4,7 @@ import { usePlayer } from '../player/PlayerContext'
 export function PlayButton({ size }: { size: 'large' | 'small' }) {
   const { isPlaying, isLoading, toggle } = usePlayer()
   const label = isPlaying ? 'Tạm dừng' : 'Phát'
-  const icon = size === 'large' ? 'size-7' : 'size-5'
+  const icon = size === 'large' ? 'size-6' : 'size-5'
 
   return (
     <button
@@ -13,7 +13,7 @@ export function PlayButton({ size }: { size: 'large' | 'small' }) {
       aria-label={label}
       title={`${label} (Space)`}
       className={`grid shrink-0 place-items-center rounded-full bg-ink text-ground transition duration-200 hover:bg-white active:scale-94 ${
-        size === 'large' ? 'size-17' : 'size-11'
+        size === 'large' ? 'size-15' : 'size-11'
       }`}
     >
       {isPlaying && isLoading ? (
@@ -21,7 +21,12 @@ export function PlayButton({ size }: { size: 'large' | 'small' }) {
       ) : isPlaying ? (
         <Pause aria-hidden className={icon} fill="currentColor" strokeWidth={0} />
       ) : (
-        <Play aria-hidden className={`${icon} translate-x-[6%]`} fill="currentColor" strokeWidth={0} />
+        <Play
+          aria-hidden
+          className={`${icon} translate-x-[6%]`}
+          fill="currentColor"
+          strokeWidth={0}
+        />
       )}
     </button>
   )

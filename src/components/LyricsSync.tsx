@@ -50,20 +50,28 @@ export function LyricsSync({ lyrics, onChange, onExit }: Props) {
 
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden text-center">
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-2 overflow-hidden">
         <p className="text-sm text-muted tabular-nums">
           Câu {index + 1} / {lines.length}
         </p>
-        <p className="line-clamp-1 text-ink/45">{lines[index - 1]?.text ?? 'Chờ câu đầu tiên'}</p>
-        <p aria-live="polite" className="line-clamp-2 text-2xl leading-snug font-medium text-balance">
+        <p className="line-clamp-1 text-ink/50">{lines[index - 1]?.text ?? 'Chờ câu đầu tiên'}</p>
+        <p
+          aria-live="polite"
+          className="line-clamp-2 text-3xl leading-snug font-medium text-pretty"
+        >
           {lines[index]?.text || '♪'}
         </p>
-        <p className="line-clamp-1 text-ink/45">{lines[index + 1]?.text}</p>
+        <p className="line-clamp-1 text-ink/50">{lines[index + 1]?.text}</p>
       </div>
-      <TextButton primary onClick={mark} disabled={!isPlaying} className="mt-2 h-14! w-full text-base!">
+      <TextButton
+        primary
+        onClick={mark}
+        disabled={!isPlaying}
+        className="mt-2 h-14! w-full text-base!"
+      >
         {isPlaying ? 'Bấm khi câu này bắt đầu' : 'Phát nhạc để canh tiếp'}
       </TextButton>
-      <div className="mt-1 flex justify-between">
+      <div className="-mx-4 mt-1 flex justify-between">
         <TextButton onClick={undo} disabled={index === 0}>
           Lùi một câu
         </TextButton>

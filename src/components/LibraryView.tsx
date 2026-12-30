@@ -13,9 +13,11 @@ import { TextButton } from './TextButton'
 export function LibraryView() {
   const { library } = usePlayer()
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-3 pt-10 pb-40 sm:px-8 sm:pt-16">
-      <div className="mb-6 flex items-baseline justify-between px-3 sm:mb-8">
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Library</h1>
+    <main className="w-full flex-1 px-2 pt-6 pb-32 wide:min-h-0 wide:overflow-y-auto wide:px-9 short:pt-0">
+      <div className="mb-5 flex items-baseline justify-between px-3 wide:mb-7 short:mb-2">
+        <h1 className="font-display text-[2rem] font-semibold tracking-tight wide:text-[clamp(2rem,4vw,3.75rem)] wide:leading-[1.04] wide:tracking-[-0.025em] wide:short:text-2xl">
+          Library
+        </h1>
         <p className="text-sm text-muted">{library.length} bài hát</p>
       </div>
       <ul className="flex flex-col gap-1">
@@ -26,7 +28,7 @@ export function LibraryView() {
       <ErrorNotice />
       <AddMusic />
       {hasPassword && (
-        <TextButton onClick={lock} className="mt-4 ml-3 -translate-x-4">
+        <TextButton onClick={lock} className="mt-4 -ml-1">
           Khóa trang
         </TextButton>
       )}
@@ -43,22 +45,24 @@ function SongRow({ song }: { song: Song }) {
   return (
     <li
       aria-current={isCurrent || undefined}
-      className="flex items-center rounded-2xl transition-colors duration-200 hover:bg-white/6 aria-[current]:bg-white/8"
+      className="flex items-center rounded-lg transition-colors duration-200 hover:bg-white/6 aria-[current]:bg-white/8"
     >
       <button
         type="button"
         onClick={() => player.playSong(song.id)}
         aria-label={`${isPlaying ? 'Tạm dừng' : 'Phát'} ${song.title}, ${song.artist}`}
-        className="group flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-3 sm:gap-4 text-left"
+        className="group flex min-w-0 flex-1 items-center gap-4 rounded-lg p-3 text-left"
       >
         <span className="relative">
-          <Artwork song={song} className="w-13 rounded-xl sm:w-18" />
-          <span className="absolute inset-0 grid place-items-center rounded-xl bg-black/50 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-            <Icon aria-hidden className="size-6" fill="currentColor" strokeWidth={0} />
+          <Artwork song={song} className="size-14 rounded-md" />
+          <span className="absolute inset-0 grid place-items-center rounded-md bg-black/50 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <Icon aria-hidden className="size-5" fill="currentColor" strokeWidth={0} />
           </span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`block truncate font-medium sm:text-lg ${isCurrent ? 'text-accent' : ''}`}>
+          <span
+            className={`block truncate font-medium sm:text-lg ${isCurrent ? 'text-accent' : ''}`}
+          >
             {song.title}
           </span>
           <span className="mt-0.5 block truncate text-sm text-muted">{song.artist}</span>

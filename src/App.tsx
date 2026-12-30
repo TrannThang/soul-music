@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Backdrop } from './components/Backdrop'
 import { Header } from './components/Header'
 import { HomeView } from './components/HomeView'
 import { LibraryView } from './components/LibraryView'
 import { MiniPlayer } from './components/MiniPlayer'
+import { PlayerBar } from './components/PlayerBar'
+import { Stage } from './components/Stage'
 import { usePlayer } from './player/PlayerContext'
 import { useSpaceToggle } from './player/useSpaceToggle'
+import { useWide } from './useWide'
 
 export type View = 'home' | 'library'
 
@@ -15,7 +17,7 @@ const readView = (): View => (window.location.hash === '#library' ? 'library' : 
 export default function App() {
   const { toggle } = usePlayer()
   const [view, setView] = useState(readView)
-  const [mainPlayerVisible, setMainPlayerVisible] = useState(false)
+  const isWide = useWide()
 
   useSpaceToggle(toggle)
 
@@ -29,16 +31,13 @@ export default function App() {
   }, [])
 
   return (
-    <div className="relative isolate flex min-h-svh flex-col overflow-x-clip">
-      <Backdrop />
-      <Header view={view} />
-      {view === 'home' ? (
-        <HomeView onControlsVisible={setMainPlayerVisible} />
-      ) : (
-        <LibraryView />
-      )}
-      {/* Không lặp lại hai bộ nút khi trình phát chính đang ở trước mắt. */}
-      {!(view === 'home' && mainPlayerVisible) && <MiniPlayer />}
+    <div className="wide:grid wide:h-svh wide:grid-cols-[min(100svh-var(--bar),56vw)_minmax(0,1fr)] wide:grid-rows-[minmax(0,1fr)_var(--bar)] wide:overflow-hidden">
+      {isWide && <Stage />}
+      <div className="flex min-h-svh min-w-0 flex-col wide:min-h-0">
+        <Header view={view} />
+        {view === 'home' ? <HomeView /> : <LibraryView />}
+      </div>
+      {isWide ? <PlayerBar /> : view === 'library' && <MiniPlayer />}
     </div>
   )
 }

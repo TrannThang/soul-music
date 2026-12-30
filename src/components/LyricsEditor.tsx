@@ -1,4 +1,3 @@
-import { Search } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { lyricsToText, parseLyrics, type Lyrics } from '../player/lyrics'
 import { TextButton } from './TextButton'
@@ -17,21 +16,17 @@ export function LyricsEditor({ lyrics, onSave, onCancel, onSearch }: Props) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={onSearch}
-        className="glass mb-2 flex h-11 shrink-0 items-center justify-center gap-2 rounded-full font-medium transition duration-200 hover:text-accent active:scale-98"
-      >
-        <Search aria-hidden className="size-4.5" />
-        Tìm lời tự động
-      </button>
+      <div className="-mx-4 mb-1 flex">
+        <TextButton onClick={onSearch}>Tìm lời tự động</TextButton>
+        <TextButton onClick={() => fileInput.current?.click()}>Chọn file .lrc</TextButton>
+      </div>
       <textarea
         value={text}
         onChange={(event) => setText(event.target.value)}
         aria-label="Lời bài hát"
-        placeholder="Hoặc dán lời vào đây, mỗi câu một dòng. Có mốc thời gian dạng [01:23.45] thì lời sẽ chạy theo nhạc."
+        placeholder="Dán lời vào đây, mỗi câu một dòng. Có mốc thời gian dạng [01:23.45] thì lời sẽ chạy theo nhạc."
         spellCheck={false}
-        className="min-h-0 w-full flex-1 resize-none rounded-2xl bg-black/25 p-4 text-base leading-relaxed placeholder:text-muted"
+        className="min-h-0 w-full flex-1 resize-none rounded-lg bg-raised p-4 text-base leading-relaxed placeholder:text-muted"
       />
       <input
         ref={fileInput}
@@ -44,22 +39,19 @@ export function LyricsEditor({ lyrics, onSave, onCancel, onSearch }: Props) {
           if (file) setText(await file.text())
         }}
       />
-      <div className="mt-2 flex items-center justify-between">
-        <TextButton onClick={() => fileInput.current?.click()}>Chọn file .lrc</TextButton>
-        <div className="flex">
-          {lyrics && <TextButton onClick={onCancel}>Hủy</TextButton>}
-          <TextButton
-            primary
-            disabled={isEmpty && !lyrics}
-            onClick={() => {
-              // Không đổi gì thì giữ nguyên, để không mất phần đã canh giờ dở.
-              if (lyrics && text === lyricsToText(lyrics)) onCancel()
-              else onSave(parseLyrics(text))
-            }}
-          >
-            {isEmpty && lyrics ? 'Xóa lời' : 'Lưu lời'}
-          </TextButton>
-        </div>
+      <div className="mt-3 flex justify-end gap-1">
+        <TextButton onClick={onCancel}>Hủy</TextButton>
+        <TextButton
+          primary
+          disabled={isEmpty && !lyrics}
+          onClick={() => {
+            // Không đổi gì thì giữ nguyên, để không mất phần đã canh giờ dở.
+            if (lyrics && text === lyricsToText(lyrics)) onCancel()
+            else onSave(parseLyrics(text))
+          }}
+        >
+          {isEmpty && lyrics ? 'Xóa lời' : 'Lưu lời'}
+        </TextButton>
       </div>
     </>
   )

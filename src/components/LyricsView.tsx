@@ -53,43 +53,21 @@ export function LyricsView({ lyrics, onChange, onEdit, onSync, onSearch }: Props
 
   return (
     <>
-      <div
-        ref={list}
-        tabIndex={0}
-        role="group"
-        aria-label="Lời bài hát"
-        onWheel={onManualScroll}
-        onTouchMove={onManualScroll}
-        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-xl py-8 text-center [mask-image:linear-gradient(transparent,#000_2.5rem,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none]"
-      >
-        {lyrics.lines.map(({ text, time }, i) =>
-          synced ? (
-            <button
-              key={i}
-              type="button"
-              aria-current={i === active || undefined}
-              onClick={() => {
-                scrolledAt.current = 0
-                seek(Math.max((time ?? 0) + lyrics.offset, 0))
-              }}
-              className="block w-full rounded-lg px-3 py-1.5 text-xl leading-snug font-medium text-balance text-ink/45 transition-colors duration-300 hover:text-ink/80 aria-[current]:text-ink sm:text-2xl"
-            >
-              {text || '♪'}
-            </button>
-          ) : (
-            <p key={i} className="px-3 py-1 text-lg leading-relaxed text-balance text-ink/85">
-              {text}
-            </p>
-          ),
-        )}
-      </div>
-      <div className="mt-2 flex flex-wrap items-center justify-center">
+      <div className="-mx-3 flex shrink-0 flex-wrap">
         {synced && (
           <>
-            <TextButton className="px-3!" onClick={() => nudge(-NUDGE)} title="Hiện lời sớm hơn 0,5 giây">
+            <TextButton
+              className="px-3!"
+              onClick={() => nudge(-NUDGE)}
+              title="Hiện lời sớm hơn 0,5 giây"
+            >
               Sớm hơn
             </TextButton>
-            <TextButton className="px-3!" onClick={() => nudge(NUDGE)} title="Hiện lời trễ hơn 0,5 giây">
+            <TextButton
+              className="px-3!"
+              onClick={() => nudge(NUDGE)}
+              title="Hiện lời trễ hơn 0,5 giây"
+            >
               Trễ hơn
             </TextButton>
           </>
@@ -105,6 +83,36 @@ export function LyricsView({ lyrics, onChange, onEdit, onSync, onSearch }: Props
         <TextButton className="px-3!" onClick={onEdit}>
           Sửa lời
         </TextButton>
+      </div>
+      <div
+        ref={list}
+        tabIndex={0}
+        role="group"
+        aria-label="Lời bài hát"
+        onWheel={onManualScroll}
+        onTouchMove={onManualScroll}
+        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md pt-4 pb-16 [mask-image:linear-gradient(transparent,#000_1.5rem,#000_calc(100%-3.5rem),transparent)] [scrollbar-width:none]"
+      >
+        {lyrics.lines.map(({ text, time }, i) =>
+          synced ? (
+            <button
+              key={i}
+              type="button"
+              aria-current={i === active || undefined}
+              onClick={() => {
+                scrolledAt.current = 0
+                seek(Math.max((time ?? 0) + lyrics.offset, 0))
+              }}
+              className="block w-full rounded-md py-2 text-left text-2xl leading-snug font-medium text-pretty text-ink/50 transition-colors duration-300 hover:text-ink/80 aria-[current]:text-ink wide:text-[clamp(1.5rem,2vw,2rem)]"
+            >
+              {text || '♪'}
+            </button>
+          ) : (
+            <p key={i} className="py-1 text-xl leading-relaxed text-pretty text-ink/90">
+              {text}
+            </p>
+          ),
+        )}
       </div>
     </>
   )

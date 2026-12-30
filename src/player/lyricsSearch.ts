@@ -32,6 +32,12 @@ const containsWords = (text: string, words: string) => ` ${text} `.includes(` ${
 const knownArtist = ({ artist }: Song) =>
   artist === UNKNOWN_ARTIST || artist === LOCAL_ARTIST ? '' : artist
 
+/** Chỉ xét nghệ sĩ chính, vì mỗi nơi ghi phần "feat." một kiểu. */
+function isByArtist(match: LyricsMatch, song: Song) {
+  const [mainArtist] = knownArtist(song).split(',')
+  return mainArtist !== '' && normalize(match.artist).includes(normalize(mainArtist))
+}
+
 async function request(params: Record<string, string>, signal: AbortSignal) {
   const response = await fetch(`${ENDPOINT}?${new URLSearchParams(params)}`, {
     signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
@@ -40,7 +46,7 @@ async function request(params: Record<string, string>, signal: AbortSignal) {
   return (await response.json()) as ApiRecord[]
 }
 
-/** Chỉ gửi tên bài và nghệ sĩ. Kết quả: có mốc giờ trước, rồi đến thời lượng gần nhất. */
+/** Chỉ gửi tên bài và nghệ sĩ. Xếp theo: đúng nghệ sĩ, có mốc giờ, thời lượng gần nhất. */
 export async function searchLyrics(song: Song, duration: number, signal: AbortSignal) {
   // Bỏ phần như "(Official MV)" trong tên file.
   const title = song.title.replace(/[([][^)\]]*[)\]]/g, ' ').replace(/\s+/g, ' ').trim() || song.title
@@ -77,18 +83,21 @@ export async function searchLyrics(song: Song, duration: number, signal: AbortSi
 
   const distance = (match: LyricsMatch) => Math.abs(match.duration - duration)
   return [...matches.values()]
-    .sort((a, b) => Number(b.isSynced) - Number(a.isSynced) || distance(a) - distance(b))
+    .sort(
+      (a, b) =>
+        Number(isByArtist(b, song)) - Number(isByArtist(a, song)) ||
+        Number(b.isSynced) - Number(a.isSynced) ||
+        distance(a) - distance(b),
+    )
     .slice(0, MAX_RESULTS)
 }
 
 /** Kết quả đủ chắc để dùng ngay: đúng nghệ sĩ, có mốc giờ, cùng thời lượng. */
 export function confidentMatch(matches: LyricsMatch[], song: Song, duration: number) {
-  const [mainArtist] = knownArtist(song).split(',')
-  if (!mainArtist) return undefined
   return matches.find(
     (match) =>
       match.isSynced &&
       Math.abs(match.duration - duration) <= SAME_RECORDING_SECONDS &&
-      normalize(match.artist).includes(normalize(mainArtist)),
+      isByArtist(match, song),
   )
 }

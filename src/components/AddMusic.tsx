@@ -17,7 +17,7 @@ export function AddMusic() {
   }
 
   return (
-    <div className="mt-6 px-3">
+    <div className="mt-8 px-3">
       <input
         ref={input}
         type="file"
@@ -34,7 +34,7 @@ export function AddMusic() {
         type="button"
         disabled={isAdding}
         onClick={() => input.current?.click()}
-        className="glass flex h-12 items-center gap-2 rounded-full pr-5 pl-4 font-medium transition duration-200 hover:text-accent active:scale-97 disabled:opacity-60"
+        className="flex h-12 items-center gap-2 rounded-lg bg-raised pr-5 pl-4 font-medium transition duration-200 enabled:hover:bg-white/14 enabled:active:scale-98 disabled:opacity-60"
       >
         <Icon aria-hidden className={`size-5 ${isAdding ? 'animate-spin' : ''}`} />
         {isAdding ? 'Đang thêm…' : 'Thêm nhạc từ máy'}

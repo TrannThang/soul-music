@@ -1,8 +1,10 @@
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { songs } from '../data/songs'
 import { checkPassword, isUnlocked, rememberUnlock } from '../lock'
 import { IconButton } from './IconButton'
-import { Logo } from './Logo'
+import { Artwork } from './Artwork'
+import { TextButton } from './TextButton'
 
 export function LockGate({ children }: { children: ReactNode }) {
   const [unlocked, setUnlocked] = useState(isUnlocked)
@@ -36,54 +38,62 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   }
 
   return (
-    <main className="relative isolate grid min-h-svh place-items-center overflow-hidden px-6 py-10">
-      <div
-        aria-hidden
-        className="absolute top-1/2 left-1/2 -z-10 size-[min(150vw,56rem)] -translate-1/2 bg-[radial-gradient(closest-side,rgb(90_67_148/0.42),transparent)]"
-      />
+    <main className="grid min-h-svh grid-rows-[38svh_1fr] wide:grid-cols-[min(100svh,56vw)_minmax(0,1fr)] wide:grid-rows-1">
+      <Artwork song={songs[0]} className="size-full wide:h-svh" />
       <form
         onSubmit={submit}
-        className="w-full max-w-xs animate-[rise-in_600ms_var(--ease-soft)] text-center"
+        className="flex w-full max-w-md flex-col px-5 pt-8 pb-10 wide:justify-center wide:px-12 wide:py-6"
       >
-        <Logo className="mx-auto size-12" />
-        <h1 className="mt-5 font-display text-4xl font-semibold tracking-tight">Soul</h1>
-        <p className="mt-2 text-muted">Góc nghe nhạc riêng</p>
+        <h1
+          translate="no"
+          className="font-display text-5xl leading-none font-semibold tracking-tight wide:text-[clamp(3rem,6vw,5.5rem)] wide:tracking-[-0.035em] wide:short:text-4xl"
+        >
+          Soul
+        </h1>
+        <p className="mt-3 text-lg text-muted short:hidden">Góc nghe nhạc riêng</p>
 
-        <div className="glass mt-9 flex items-center rounded-full pr-1 focus-within:outline-2 focus-within:outline-accent">
+        <label htmlFor="password" className="mt-8 font-medium short:mt-4">
+          Mật khẩu
+        </label>
+        <div className="mt-2 flex items-center rounded-lg bg-raised pr-1 focus-within:outline-2 focus-within:outline-accent">
           <input
+            id="password"
             type={isVisible ? 'text' : 'password'}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            aria-label="Mật khẩu"
             aria-invalid={error !== ''}
             aria-describedby="lock-error"
-            placeholder="Mật khẩu"
             autoComplete="current-password"
             autoFocus
-            className="h-13 min-w-0 flex-1 rounded-full bg-transparent pl-6 text-base outline-none placeholder:text-muted"
+            className="h-13 min-w-0 flex-1 rounded-lg bg-transparent pl-4 text-base outline-none"
           />
           <IconButton
             label={isVisible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
             onClick={() => setIsVisible(!isVisible)}
             className="text-muted!"
           >
-            <EyeIcon aria-hidden className="size-4.5" />
+            <EyeIcon aria-hidden className="size-5" />
           </IconButton>
         </div>
-        <button
+        <p
+          id="lock-error"
+          role="alert"
+          className="mt-2 text-sm text-pretty text-danger empty:hidden"
+        >
+          {error}
+        </p>
+        <TextButton
+          primary
           type="submit"
           disabled={!password || isChecking}
-          className="mt-3 grid h-13 w-full place-items-center rounded-full bg-ink font-medium text-ground transition duration-200 enabled:hover:bg-white enabled:active:scale-98 disabled:opacity-50"
+          className="mt-4 grid h-13! place-items-center"
         >
           {isChecking ? (
             <LoaderCircle aria-label="Đang kiểm tra" className="size-5 animate-spin" />
           ) : (
             'Vào nghe'
           )}
-        </button>
-        <p id="lock-error" role="alert" className="mt-4 min-h-6 text-sm text-pretty text-danger">
-          {error}
-        </p>
+        </TextButton>
       </form>
     </main>
   )
