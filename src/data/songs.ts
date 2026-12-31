@@ -60,6 +60,24 @@ export const localSongs: Pick<Song, 'id' | 'title' | 'artist' | 'cover'>[] = [
     artist: 'JustaTee',
     cover: 'covers/she-neva-knows.svg',
   },
+  {
+    id: 'anh-van-o-day',
+    title: 'Anh Vẫn Ở Đây',
+    artist: 'Quang Đăng Trần, ViAM',
+    cover: 'covers/anh-van-o-day.svg',
+  },
+  {
+    id: 'mot-doi',
+    title: 'Một Đời',
+    artist: '14 Casper, Bon Nghiêm, buitruonglinh',
+    cover: 'covers/mot-doi.svg',
+  },
+  {
+    id: 'laviem',
+    title: 'LAVIEM',
+    artist: 'TINH HÀ SAY HI, Quang Hùng MasterD, CAPTAIN BOY, Pháp Kiều, CoolKid, Danny Chung',
+    cover: 'covers/laviem.svg',
+  },
 ]
 
 /** Đổi đường dẫn trong public/ thành URL đúng khi deploy ở thư mục con. */
