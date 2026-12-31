@@ -1,4 +1,4 @@
-import { LOCAL_ARTIST, type Song } from '../data/songs'
+import { LOCAL_ARTIST, localSongs, type Song } from '../data/songs'
 import { announce } from '../sync/changes'
 import { extractAudio } from './extractAudio'
 
@@ -147,7 +147,9 @@ export async function addTrack(file: File, songs: Song[]): Promise<LocalTrack> {
   const duration = await readDuration(file)
   const name = file.name.replace(/\.[^.]+$/, '')
   // Tên file chứa tên bài có sẵn thì dùng luôn ảnh bìa và tên của bài đó.
-  const match = songs.find((song) => normalize(name).includes(normalize(song.title)))
+  const match =
+    songs.find((song) => normalize(name).includes(normalize(song.title))) ??
+    localSongs.find((song) => `${normalize(name)} `.startsWith(`${normalize(song.title)} `))
   const track: StoredTrack = {
     id: match?.id ?? `local-${normalize(name).replaceAll(' ', '-') || Date.now()}`,
     title: match?.title ?? name.replaceAll('_', ' ').trim(),
@@ -174,6 +176,7 @@ export function mergeLibrary(songs: Song[], tracks: LocalTrack[]): Song[] {
     title: track.title,
     artist: LOCAL_ARTIST,
     cover: '',
+    ...localSongs.find((song) => song.id === track.id),
     audio: track.url,
     duration: track.duration,
     isLocal: true,

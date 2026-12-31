@@ -37,6 +37,31 @@ export const songs: Song[] = [
   },
 ]
 
+/**
+ * Tên, nghệ sĩ, ảnh bìa cho nhạc thêm từ máy. Trang không kèm file nhạc của các bài này:
+ * bài chỉ hiện khi máy có file, với tên file bắt đầu bằng tên bài.
+ */
+export const localSongs: Pick<Song, 'id' | 'title' | 'artist' | 'cover'>[] = [
+  {
+    id: 'lo-thuong-nhau',
+    title: 'Lỡ Thương Nhau',
+    artist: 'Nguyễn Hùng, Mounter',
+    cover: 'covers/lo-thuong-nhau.svg',
+  },
+  {
+    id: 'phep-mau',
+    title: 'Phép Màu',
+    artist: 'MAYDAYs, Minh Tốc & Lam',
+    cover: 'covers/phep-mau.svg',
+  },
+  {
+    id: 'she-neva-knows',
+    title: 'She Neva Knows',
+    artist: 'JustaTee',
+    cover: 'covers/she-neva-knows.svg',
+  },
+]
+
 /** Đổi đường dẫn trong public/ thành URL đúng khi deploy ở thư mục con. */
 export const assetUrl = (path: string) =>
   path.startsWith('blob:') ? path : import.meta.env.BASE_URL + path

@@ -30,6 +30,8 @@ Trong **Library**, bấm **Thêm nhạc từ máy** rồi chọn file MP3, M4A h
 - Tên file có chứa tên bài có sẵn (có dấu hay không đều được) thì file thay cho nhạc mẫu của bài đó. Tên khác thì thành bài mới.
 - Chưa bật đồng bộ thì mỗi thiết bị, mỗi trình duyệt phải thêm riêng. Xóa dữ liệu trang web là mất, nên hãy giữ file gốc.
 
+Muốn bài mới có tên ca sĩ và ảnh bìa: thêm một mục vào `localSongs` trong `src/data/songs.ts` **trước khi** thêm file. Chỉ tên và ảnh lên GitHub, file nhạc thì không.
+
 ## Lời bài hát
 
 Ở trình phát chính, bấm **Lời bài hát** rồi bấm **Tìm lời tự động**, dán lời, hoặc chọn file `.lrc`. Lời chỉ lưu trong trình duyệt đang dùng.
