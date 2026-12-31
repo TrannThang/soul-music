@@ -1,0 +1,16 @@
+{
+  "name": "soul-music-sync",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "soul-music-sync",
+      "database_id": "ebe9be1b-fe17-428e-8742-764dd1dd6274",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Trang được phép gọi. Mã đồng bộ (SYNC_CODE) là secret, không ghi ở đây.
+  "vars": { "ALLOWED_ORIGIN": "https://trannthang.github.io" }
+}

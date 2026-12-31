@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { usePlayer } from '../player/PlayerContext'
 import { loadLyrics, saveLyrics, type Lyrics } from '../player/lyrics'
+import { onChange } from '../sync/changes'
 import { LyricsEditor } from './LyricsEditor'
 import { LyricsEmpty } from './LyricsEmpty'
 import { LyricsSearch } from './LyricsSearch'
@@ -15,6 +16,16 @@ export function LyricsPanel() {
   /** Lời cũ vừa bị kết quả tìm kiếm thay, để hoàn tác. */
   const [replaced, setReplaced] = useState<Lyrics | null>(null)
   const [saveFailed, setSaveFailed] = useState(false)
+
+  useEffect(
+    () =>
+      onChange('remote', (key) => {
+        if (key !== `lyrics:${song.id}`) return
+        setLyrics(loadLyrics(song.id))
+        setReplaced(null)
+      }),
+    [song.id],
+  )
 
   const update = (next: Lyrics | null) => {
     setLyrics(next)

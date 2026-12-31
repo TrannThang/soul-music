@@ -1,6 +1,7 @@
 import { LOCAL_ARTIST, type Song } from '../data/songs'
+import { announce } from '../sync/changes'
 
-/** Nhạc người dùng thêm từ máy: chỉ nằm trong IndexedDB của trình duyệt này, không tải lên đâu cả. */
+/** Nhạc người dùng thêm từ máy: nằm trong IndexedDB, và trên kho đồng bộ riêng nếu đã bật. */
 interface StoredTrack {
   /** Trùng id bài có sẵn thì thay file nhạc của bài đó. */
   id: string
@@ -15,6 +16,25 @@ export interface LocalTrack extends Omit<StoredTrack, 'file'> {
 }
 
 const STORE = 'tracks'
+/** Bài đã xóa và lúc xóa, để máy khác xóa theo khi đồng bộ. */
+const DELETED_KEY = 'soul-deleted-tracks'
+
+function readDeleted(): Record<string, number> {
+  try {
+    return (JSON.parse(localStorage.getItem(DELETED_KEY) ?? '{}') as Record<string, number> | null) ?? {}
+  } catch {
+    return {}
+  }
+}
+
+function markDeleted(id: string, time: number | null) {
+  const { [id]: _, ...rest } = readDeleted()
+  try {
+    localStorage.setItem(DELETED_KEY, JSON.stringify(time === null ? rest : { ...rest, [id]: time }))
+  } catch {
+    // Không ghi được thì chỉ xóa trên máy này.
+  }
+}
 
 function openDatabase() {
   return new Promise<IDBDatabase>((resolve, reject) => {
@@ -49,7 +69,42 @@ export async function loadTracks() {
   return stored.sort((a, b) => a.addedAt - b.addedAt).map(toLocal)
 }
 
-export const deleteTrack = (id: string) => run('readwrite', (store) => store.delete(id))
+export async function loadTrack(id: string) {
+  const track = await readTrack(id)
+  return track && toLocal(track)
+}
+
+export const readTrack = (id: string) =>
+  run<StoredTrack | undefined>('readonly', (store) => store.get(id))
+
+export async function deleteTrack(id: string) {
+  await run('readwrite', (store) => store.delete(id))
+  markDeleted(id, Date.now())
+  announce('local', `track:${id}`)
+}
+
+/** Mọi bài đang có hoặc đã xóa, kèm lúc thay đổi gần nhất. */
+export async function listTracks() {
+  const stored = await run<StoredTrack[]>('readonly', (store) => store.getAll())
+  return new Map<string, { updatedAt: number; isDeleted: boolean }>([
+    ...Object.entries(readDeleted()).map(
+      ([id, updatedAt]) => [id, { updatedAt, isDeleted: true }] as const,
+    ),
+    ...stored.map(({ id, addedAt }) => [id, { updatedAt: addedAt, isDeleted: false }] as const),
+  ])
+}
+
+/** Ghi bản nhận từ máy khác (null là đã xóa), trừ khi máy này vừa có bản mới hơn. */
+export async function applyTrack(
+  id: string,
+  updatedAt: number,
+  track: Pick<StoredTrack, 'title' | 'duration' | 'file'> | null,
+) {
+  if (((await listTracks()).get(id)?.updatedAt ?? -1) >= updatedAt) return
+  if (track) await run('readwrite', (store) => store.put({ ...track, id, addedAt: updatedAt }))
+  else await run('readwrite', (store) => store.delete(id))
+  markDeleted(id, track ? null : updatedAt)
+}
 
 /** Đọc thử file; báo lỗi nếu trình duyệt không phát được định dạng này. */
 function readDuration(file: Blob) {
@@ -92,6 +147,8 @@ export async function addTrack(file: File, songs: Song[]): Promise<LocalTrack> {
     file,
   }
   await run('readwrite', (store) => store.put(track))
+  markDeleted(track.id, null)
+  announce('local', `track:${track.id}`)
   return toLocal(track)
 }
 

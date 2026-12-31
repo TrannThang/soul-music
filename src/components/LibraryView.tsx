@@ -1,6 +1,7 @@
 import { Pause, Play, Trash2 } from 'lucide-react'
 import type { Song } from '../data/songs'
 import { formatTime } from '../format'
+import { SYNC_URL } from '../data/sync'
 import { hasPassword, lock } from '../lock'
 import { usePlayer } from '../player/PlayerContext'
 import { AddMusic } from './AddMusic'
@@ -8,6 +9,7 @@ import { Artwork } from './Artwork'
 import { EqualizerIcon } from './EqualizerIcon'
 import { ErrorNotice } from './ErrorNotice'
 import { IconButton } from './IconButton'
+import { SyncPanel, useSyncStatus } from './SyncPanel'
 import { TextButton } from './TextButton'
 
 export function LibraryView() {
@@ -27,6 +29,7 @@ export function LibraryView() {
       </ul>
       <ErrorNotice />
       <AddMusic />
+      {SYNC_URL && <SyncPanel />}
       {hasPassword && (
         <TextButton onClick={lock} className="mt-4 -ml-1">
           Khóa trang
@@ -38,6 +41,7 @@ export function LibraryView() {
 
 function SongRow({ song }: { song: Song }) {
   const player = usePlayer()
+  const isSyncing = useSyncStatus() !== 'off'
   const isCurrent = player.song.id === song.id
   const isPlaying = isCurrent && player.isPlaying
   const Icon = isPlaying ? Pause : Play
@@ -74,7 +78,7 @@ function SongRow({ song }: { song: Song }) {
       </button>
       {song.isLocal && (
         <IconButton
-          label={`Xóa file ${song.title} khỏi trình duyệt này`}
+          label={`Xóa file ${song.title} khỏi ${isSyncing ? 'mọi máy đã đồng bộ' : 'trình duyệt này'}`}
           onClick={() => player.removeLocal(song.id)}
           className="-ml-1 text-muted! sm:mr-2 sm:ml-0"
         >

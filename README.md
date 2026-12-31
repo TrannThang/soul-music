@@ -1,6 +1,6 @@
 # Soul
 
-Website nghe nhạc cá nhân. Vite, React, TypeScript, Tailwind CSS; không backend, chạy trên GitHub Pages.
+Website nghe nhạc cá nhân. Vite, React, TypeScript, Tailwind CSS; chạy trên GitHub Pages. Đồng bộ giữa các máy (không bắt buộc) dùng Cloudflare Worker và D1.
 
 ## Chạy trên máy
 
@@ -27,7 +27,7 @@ Sau đó mở `src/data/songs.ts`, sửa `artist` và `duration`. Nếu dùng �
 Trong **Library**, bấm **Thêm nhạc từ máy** rồi chọn file MP3, M4A hoặc MP4. File chỉ lưu trong trình duyệt đang dùng (IndexedDB), không lên GitHub, người khác không thấy.
 
 - Tên file có chứa tên bài có sẵn (có dấu hay không đều được) thì file thay cho nhạc mẫu của bài đó. Tên khác thì thành bài mới.
-- Mỗi thiết bị, mỗi trình duyệt phải thêm riêng. Xóa dữ liệu trang web là mất, nên hãy giữ file gốc.
+- Chưa bật đồng bộ thì mỗi thiết bị, mỗi trình duyệt phải thêm riêng. Xóa dữ liệu trang web là mất, nên hãy giữ file gốc.
 
 ## Lời bài hát
 
@@ -37,6 +37,27 @@ Trong **Library**, bấm **Thêm nhạc từ máy** rồi chọn file MP3, M4A h
 - Lời có mốc thời gian (`[01:23.45] câu hát`) sẽ chạy theo nhạc; bấm vào một câu để tua đến đó. Lời bị lệch đều: bấm **Sửa lời**, thêm dòng đầu `[offset:-18000]` để lời hiện trễ hơn 18 giây (số dương là sớm hơn, tính bằng mili giây).
 - Lời thường (không có mốc thời gian) chỉ hiện để đọc, không chạy theo nhạc.
 - Xóa lời: bấm **Sửa lời**, xóa hết chữ rồi lưu.
+
+## Đồng bộ giữa các máy
+
+Vào **Library → Đồng bộ giữa các máy**, nhập mã đồng bộ một lần trên mỗi máy. Nhạc và lời được lưu trong D1 trên Cloudflare; bản sửa sau cùng thắng, xóa ở một máy là xóa ở mọi máy đã bật.
+
+Tạo hoặc đổi mã (đổi xong, mọi máy phải nhập mã mới):
+
+```bash
+npm run set-sync-code
+```
+
+Mã chỉ hiện trong terminal, không commit vào repo. Gói miễn phí của D1 chứa 500 MB, tức khoảng 30 bài cỡ 12 MB.
+
+Dựng trên tài khoản Cloudflare khác:
+
+1. `npx wrangler@4 login`, rồi `npx wrangler@4 d1 create soul-music-sync`; dán `database_id` vào `sync/wrangler.jsonc`, sửa `ALLOWED_ORIGIN` nếu trang ở địa chỉ khác.
+2. `npx wrangler@4 d1 migrations apply DB --remote -c sync/wrangler.jsonc`
+3. `npx wrangler@4 deploy -c sync/wrangler.jsonc`; dán địa chỉ Worker vào `src/data/sync.ts`.
+4. `npm run set-sync-code`
+
+Worker không tự deploy khi push: sửa `sync/worker.js` thì chạy lại bước 3.
 
 ## Mật khẩu
 
@@ -96,4 +117,5 @@ public/music, public/covers   File nhạc và ảnh bìa
 src/data/songs.ts             Danh sách bài hát
 src/player/                   Logic phát nhạc, lưu trạng thái, phím Space
 src/components/               Giao diện
+src/sync/, sync/              Đồng bộ: phần trên trang và Cloudflare Worker
 ```

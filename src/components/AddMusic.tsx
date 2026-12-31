@@ -1,9 +1,11 @@
 import { LoaderCircle, Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { usePlayer } from '../player/PlayerContext'
+import { useSyncStatus } from './SyncPanel'
 
 export function AddMusic() {
   const { addFiles } = usePlayer()
+  const isSyncing = useSyncStatus() !== 'off'
   const input = useRef<HTMLInputElement>(null)
   const [isAdding, setIsAdding] = useState(false)
   const [failed, setFailed] = useState<string[]>([])
@@ -40,7 +42,10 @@ export function AddMusic() {
         {isAdding ? 'Đang thêm…' : 'Thêm nhạc từ máy'}
       </button>
       <p className="mt-3 max-w-prose text-sm leading-relaxed text-pretty text-muted">
-        MP3, M4A hoặc MP4. Nhạc chỉ lưu trong trình duyệt này, không tải lên mạng.
+        MP3, M4A hoặc MP4.{' '}
+        {isSyncing
+          ? 'Nhạc được lưu trên máy này và kho đồng bộ riêng của bạn.'
+          : 'Nhạc chỉ lưu trong trình duyệt này, không tải lên mạng.'}
       </p>
       <p role="alert" className="mt-2 text-sm break-words text-danger empty:hidden">
         {failed.length > 0 &&

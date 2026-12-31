@@ -9,7 +9,16 @@ import {
   type ReactNode,
 } from 'react'
 import { assetUrl, songs, type Song } from '../data/songs'
-import { addTrack, deleteTrack, loadTracks, mergeLibrary, type LocalTrack } from './localTracks'
+import { onChange } from '../sync/changes'
+import { startSync } from '../sync/sync'
+import {
+  addTrack,
+  deleteTrack,
+  loadTrack,
+  loadTracks,
+  mergeLibrary,
+  type LocalTrack,
+} from './localTracks'
 import { isIOS } from './platform'
 import { loadSaved, save } from './storage'
 
@@ -219,28 +228,54 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return failed
   }, [])
 
-  const removeLocal = useCallback((id: string) => {
-    deleteTrack(id).then(
-      () => {
-        setTracks((current) => current.filter((t) => t.id !== id))
-        if (!songs.some((s) => s.id === id))
-          setSongId((current) => (current === id ? songs[0].id : current))
-      },
-      () => {}, // không xóa được thì bài vẫn còn trong danh sách
-    )
+  const forget = useCallback((id: string) => {
+    setTracks((current) => current.filter((t) => t.id !== id))
+    if (!songs.some((s) => s.id === id))
+      setSongId((current) => (current === id ? songs[0].id : current))
   }, [])
+
+  const removeLocal = useCallback(
+    (id: string) => {
+      // Không xóa được thì bài vẫn còn trong danh sách.
+      deleteTrack(id).then(
+        () => forget(id),
+        () => {},
+      )
+    },
+    [forget],
+  )
 
   useEffect(() => {
     let cancelled = false
     // Trình duyệt chặn IndexedDB thì vẫn dùng được các bài có sẵn.
-    loadTracks().then(
-      (loaded) => !cancelled && setTracks(loaded),
-      () => {},
-    )
+    let stopSync = () => {}
+    // Chỉ nạp lại bài vừa nhận, để bài đang phát không bị ngắt.
+    const stopListening = onChange('remote', (key) => {
+      if (!key.startsWith('track:')) return
+      const id = key.slice('track:'.length)
+      loadTrack(id).then(
+        (track) => {
+          if (cancelled) return
+          if (track) setTracks((current) => [...current.filter((t) => t.id !== id), track])
+          else forget(id)
+        },
+        () => {},
+      )
+    })
+    loadTracks()
+      .then(
+        (loaded) => !cancelled && setTracks(loaded),
+        () => {},
+      )
+      .then(() => {
+        if (!cancelled) stopSync = startSync()
+      })
     return () => {
       cancelled = true
+      stopListening()
+      stopSync()
     }
-  }, [])
+  }, [forget])
 
   // Nạp sẵn (không phát) khi mở trang, và khi bài hiện tại bị thay file hoặc bị xóa.
   useEffect(() => {
