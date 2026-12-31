@@ -42,7 +42,7 @@ export function AddMusic() {
         {isAdding ? 'Đang thêm…' : 'Thêm nhạc từ máy'}
       </button>
       <p className="mt-3 max-w-prose text-sm leading-relaxed text-pretty text-muted">
-        MP3, M4A hoặc MP4.{' '}
+        MP3, M4A hoặc MP4 (chỉ giữ phần tiếng).{' '}
         {isSyncing
           ? 'Nhạc được lưu trên máy này và kho đồng bộ riêng của bạn.'
           : 'Nhạc chỉ lưu trong trình duyệt này, không tải lên mạng.'}

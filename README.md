@@ -26,6 +26,7 @@ Sau đó mở `src/data/songs.ts`, sửa `artist` và `duration`. Nếu dùng �
 
 Trong **Library**, bấm **Thêm nhạc từ máy** rồi chọn file MP3, M4A hoặc MP4. File chỉ lưu trong trình duyệt đang dùng (IndexedDB), không lên GitHub, người khác không thấy.
 
+- File MP4 được bỏ phần hình, phần tiếng chép nguyên nên không giảm chất lượng.
 - Tên file có chứa tên bài có sẵn (có dấu hay không đều được) thì file thay cho nhạc mẫu của bài đó. Tên khác thì thành bài mới.
 - Chưa bật đồng bộ thì mỗi thiết bị, mỗi trình duyệt phải thêm riêng. Xóa dữ liệu trang web là mất, nên hãy giữ file gốc.
 
@@ -48,7 +49,7 @@ Tạo hoặc đổi mã (đổi xong, mọi máy phải nhập mã mới):
 npm run set-sync-code
 ```
 
-Mã chỉ hiện trong terminal, không commit vào repo. Gói miễn phí của D1 chứa 500 MB, tức khoảng 30 bài cỡ 12 MB.
+Mã chỉ hiện trong terminal, không commit vào repo. Gói miễn phí của D1 chứa 500 MB, tức khoảng 85 bài cỡ 4 MB.
 
 Dựng trên tài khoản Cloudflare khác:
 

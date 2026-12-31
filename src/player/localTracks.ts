@@ -1,5 +1,6 @@
 import { LOCAL_ARTIST, type Song } from '../data/songs'
 import { announce } from '../sync/changes'
+import { extractAudio } from './extractAudio'
 
 /** Nhạc người dùng thêm từ máy: nằm trong IndexedDB, và trên kho đồng bộ riêng nếu đã bật. */
 interface StoredTrack {
@@ -124,6 +125,14 @@ function readDuration(file: Blob) {
   })
 }
 
+/** Bản chỉ có tiếng nếu tách được và vẫn phát đúng độ dài, không thì file gốc. */
+async function slimDown(file: Blob, duration: number) {
+  const audio = await extractAudio(file)
+  if (!audio) return file
+  const kept = await readDuration(audio).catch(() => 0)
+  return Math.abs(kept - duration) <= 1 ? audio : file
+}
+
 /** "Thế Giới Của Anh" và "the_gioi_cua_anh" đều thành "the gioi cua anh". */
 export const normalize = (text: string) =>
   text
@@ -144,7 +153,7 @@ export async function addTrack(file: File, songs: Song[]): Promise<LocalTrack> {
     title: match?.title ?? name.replaceAll('_', ' ').trim(),
     duration,
     addedAt: Date.now(),
-    file,
+    file: await slimDown(file, duration),
   }
   await run('readwrite', (store) => store.put(track))
   markDeleted(track.id, null)
